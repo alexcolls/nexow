@@ -59,10 +59,10 @@ async fn main() {
 
     let host = std::env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1".into());
     let port = std::env::var("SERVER_PORT").unwrap_or_else(|_| "8080".into());
-    let addr = format!("{}:{}", host, port).parse().unwrap();
+    let addr = format!("{}:{}", host, port);
 
     tracing::info!("server listening on http://{}", addr);
 
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
