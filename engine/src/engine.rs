@@ -114,3 +114,30 @@ impl Engine {
         EngineHandle { tx_ctrl, rx_evt }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn simulation_trains_and_runs_to_the_end() {
+        let bars = generate_synthetic_bars("SIM", 100.0, 1000, 300, 0.01);
+        RfStrategy::new(10, 4).train(&bars).expect("training failed");
+
+        let handle = Engine::spawn(EngineConfig {
+            symbols: vec!["SIM".into()],
+            bar_interval_ms: 1000,
+            length_bars: 300,
+            rf_trees: 10,
+            rf_max_depth: 4,
+            train_split: 0.7,
+            mode: Mode::Simulate,
+            starting_cash: 100_000.0,
+        });
+        let events: Vec<_> = handle.rx_evt.iter().collect();
+
+        let bars = events.iter().filter(|e| matches!(e, EngineEvent::Bar(_))).count();
+        assert_eq!(bars, 90); // the 30% test split
+        assert!(matches!(events.last(), Some(EngineEvent::Done)));
+    }
+}
