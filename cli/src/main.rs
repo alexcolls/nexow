@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use indicatif::{ProgressBar, ProgressStyle};
 use std::env;
@@ -88,7 +88,9 @@ fn find_project_root() -> Result<PathBuf> {
             return Ok(dir);
         }
         if !dir.pop() {
-            bail!("Could not find Nexow project root (looking for Cargo.toml and docker-compose.yml)");
+            bail!(
+                "Could not find Nexow project root (looking for Cargo.toml and docker-compose.yml)"
+            );
         }
     }
 }
@@ -118,11 +120,8 @@ async fn start(no_wait: bool) -> Result<()> {
 
     // 2. Start server
     info!("🛰️  Starting Nexow server...");
-    let server_child = spawn_background(
-        "cargo",
-        &["run", "--release", "-p", "nexow-server"],
-        None,
-    )?;
+    let server_child =
+        spawn_background("cargo", &["run", "--release", "-p", "nexow-server"], None)?;
     write_pid(SERVER_PID, server_child.id())?;
 
     if !no_wait {
@@ -268,11 +267,7 @@ fn run_command(cmd: &str, args: &[&str], cwd: Option<&str>) -> Result<()> {
 
 fn spawn_background(cmd: &str, args: &[&str], cwd: Option<&str>) -> Result<Child> {
     let mut command = Command::new(cmd);
-    command
-        .args(args)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .stdin(Stdio::null());
+    command.args(args).stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null());
     if let Some(dir) = cwd {
         command.current_dir(dir);
     }
@@ -300,15 +295,11 @@ fn kill_process(pid: u32) {
 #[cfg(windows)]
 fn kill_process(pid: u32) {
     use std::process::Command;
-    let _ = Command::new("taskkill")
-        .args(&["/F", "/PID", &pid.to_string()])
-        .status();
+    let _ = Command::new("taskkill").args(&["/F", "/PID", &pid.to_string()]).status();
 }
 
 async fn wait_for_http(url: &str, timeout_secs: u64) -> Result<()> {
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(2))
-        .build()?;
+    let client = reqwest::Client::builder().timeout(Duration::from_secs(2)).build()?;
 
     let pb = ProgressBar::new(timeout_secs);
     pb.set_style(

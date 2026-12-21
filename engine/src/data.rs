@@ -1,6 +1,6 @@
 use crate::types::*;
+use chrono::{Duration, Utc};
 use rand::Rng;
-use chrono::{Utc, Duration};
 
 pub fn generate_synthetic_bars(
     symbol: &str,
@@ -23,15 +23,7 @@ pub fn generate_synthetic_bars(
         let low = open.min(close) * (1.0 - rng.gen_range(0.0..vol.abs()));
         let volume = rng.gen_range(1000.0..10000.0);
 
-        bars.push(Bar {
-            ts,
-            open,
-            high,
-            low,
-            close,
-            volume,
-            symbol: symbol.to_string(),
-        });
+        bars.push(Bar { ts, open, high, low, close, volume, symbol: symbol.to_string() });
 
         ts += Duration::milliseconds(interval_ms as i64);
     }

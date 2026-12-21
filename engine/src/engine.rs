@@ -31,7 +31,13 @@ impl Engine {
 
             // Synthetic data for first symbol only for MVP
             let symbol = config.symbols.first().cloned().unwrap_or_else(|| "SIM".into());
-            let bars = generate_synthetic_bars(&symbol, 100.0, config.bar_interval_ms, config.length_bars, 0.01);
+            let bars = generate_synthetic_bars(
+                &symbol,
+                100.0,
+                config.bar_interval_ms,
+                config.length_bars,
+                0.01,
+            );
             let (train, test) = train_test_split(&bars, config.train_split);
             let _ = strategy.train(train);
 

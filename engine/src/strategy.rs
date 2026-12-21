@@ -1,6 +1,6 @@
 use crate::types::*;
-use smartcore::linalg::basic::matrix::DenseMatrix;
 use smartcore::ensemble::random_forest_classifier::RandomForestClassifier;
+use smartcore::linalg::basic::matrix::DenseMatrix;
 
 pub trait Strategy: Send + Sync {
     fn train(&mut self, bars: &[Bar]) -> anyhow::Result<()>;
@@ -15,11 +15,7 @@ pub struct RfStrategy {
 
 impl RfStrategy {
     pub fn new(trees: usize, max_depth: usize) -> Self {
-        Self {
-            trees,
-            max_depth,
-            model: None,
-        }
+        Self { trees, max_depth, model: None }
     }
 }
 
@@ -54,11 +50,7 @@ impl Strategy for RfStrategy {
         }
 
         // Simple single-bar inference using last bar features
-        let feat = vec![vec![
-            0.0,
-            (last.high - last.low) / last.close,
-            last.close - last.open,
-        ]];
+        let feat = vec![vec![0.0, (last.high - last.low) / last.close, last.close - last.open]];
         let m = DenseMatrix::from_2d_vec(&feat);
         let pred = self.model.as_ref().unwrap().predict(&m).unwrap_or(vec![0]);
         pred[0] == 1

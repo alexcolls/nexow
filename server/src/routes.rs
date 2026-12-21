@@ -1,5 +1,8 @@
 use axum::{
-    extract::{ws::{Message, WebSocket}, State, WebSocketUpgrade},
+    extract::{
+        ws::{Message, WebSocket},
+        State, WebSocketUpgrade,
+    },
     response::IntoResponse,
     Json,
 };
@@ -54,9 +57,7 @@ pub async fn start_sim(
         *eng = Some(handle);
     }
 
-    Json(StartSimRes {
-        status: "started".into(),
-    })
+    Json(StartSimRes { status: "started".into() })
 }
 
 pub async fn sim_status(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
