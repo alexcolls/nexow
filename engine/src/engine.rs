@@ -30,8 +30,14 @@ impl Engine {
             let mut strategy = RfStrategy::new(config.rf_trees, config.rf_max_depth);
 
             // Synthetic data for first symbol only for MVP
-            let symbol = config.symbols.get(0).cloned().unwrap_or_else(|| "SIM".into());
-            let bars = generate_synthetic_bars(&symbol, 100.0, config.bar_interval_ms, config.length_bars, 0.01);
+            let symbol = config.symbols.first().cloned().unwrap_or_else(|| "SIM".into());
+            let bars = generate_synthetic_bars(
+                &symbol,
+                100.0,
+                config.bar_interval_ms,
+                config.length_bars,
+                0.01,
+            );
             let (train, test) = train_test_split(&bars, config.train_split);
             let _ = strategy.train(train);
 
@@ -112,5 +118,32 @@ impl Engine {
         });
 
         EngineHandle { tx_ctrl, rx_evt }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn simulation_trains_and_runs_to_the_end() {
+        let bars = generate_synthetic_bars("SIM", 100.0, 1000, 300, 0.01);
+        RfStrategy::new(10, 4).train(&bars).expect("training failed");
+
+        let handle = Engine::spawn(EngineConfig {
+            symbols: vec!["SIM".into()],
+            bar_interval_ms: 1000,
+            length_bars: 300,
+            rf_trees: 10,
+            rf_max_depth: 4,
+            train_split: 0.7,
+            mode: Mode::Simulate,
+            starting_cash: 100_000.0,
+        });
+        let events: Vec<_> = handle.rx_evt.iter().collect();
+
+        let bars = events.iter().filter(|e| matches!(e, EngineEvent::Bar(_))).count();
+        assert_eq!(bars, 90); // the 30% test split
+        assert!(matches!(events.last(), Some(EngineEvent::Done)));
     }
 }

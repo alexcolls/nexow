@@ -1,5 +1,8 @@
 use axum::{
-    extract::{ws::{Message, WebSocket}, State, WebSocketUpgrade},
+    extract::{
+        ws::{Message, WebSocket},
+        State, WebSocketUpgrade,
+    },
     response::IntoResponse,
     Json,
 };
@@ -7,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
 use crate::state::AppState;
-use nexow_engine::{Engine, EngineConfig, EngineEvent, Mode};
+use nexow_engine::{Engine, EngineConfig, Mode};
 
 #[derive(Deserialize)]
 pub struct StartSimReq {
@@ -54,9 +57,7 @@ pub async fn start_sim(
         *eng = Some(handle);
     }
 
-    Json(StartSimRes {
-        status: "started".into(),
-    })
+    Json(StartSimRes { status: "started".into() })
 }
 
 pub async fn sim_status(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
@@ -75,11 +76,7 @@ pub async fn ws_stream(
 async fn handle_ws(mut socket: WebSocket, state: Arc<AppState>) {
     let rx = {
         let eng = state.engine.lock().unwrap();
-        if let Some(h) = eng.as_ref() {
-            Some(h.rx_evt.clone())
-        } else {
-            None
-        }
+        eng.as_ref().map(|h| h.rx_evt.clone())
     };
 
     if rx.is_none() {

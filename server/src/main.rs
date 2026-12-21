@@ -12,9 +12,7 @@ use tracing_subscriber::EnvFilter;
 #[tokio::main]
 async fn main() {
     dotenvy::dotenv().ok();
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::from_default_env())
-        .init();
+    tracing_subscriber::fmt().with_env_filter(EnvFilter::from_default_env()).init();
 
     let database_url_app = format!(
         "postgres://{}:{}@{}:{}/{}",
@@ -43,10 +41,7 @@ async fn main() {
         pool_ts,
     });
 
-    let cors = CorsLayer::new()
-        .allow_origin(Any)
-        .allow_methods(Any)
-        .allow_headers(Any);
+    let cors = CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any);
 
     let app = Router::new()
         .route("/health", get(|| async { "ok" }))
@@ -59,10 +54,10 @@ async fn main() {
 
     let host = std::env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1".into());
     let port = std::env::var("SERVER_PORT").unwrap_or_else(|_| "8080".into());
-    let addr = format!("{}:{}", host, port).parse().unwrap();
+    let addr = format!("{}:{}", host, port);
 
     tracing::info!("server listening on http://{}", addr);
 
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
