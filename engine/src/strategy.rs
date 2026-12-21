@@ -10,7 +10,7 @@ pub trait Strategy: Send + Sync {
 pub struct RfStrategy {
     pub trees: usize,
     pub max_depth: usize,
-    model: Option<RandomForestClassifier<f64, usize>>,
+    model: Option<RandomForestClassifier<f64, usize, DenseMatrix<f64>, Vec<usize>>>,
 }
 
 impl RfStrategy {
@@ -41,7 +41,7 @@ impl Strategy for RfStrategy {
             y.push(if r2 > 0.0 { 1 } else { 0 });
         }
 
-        let m = DenseMatrix::from_2d_array(&vec![x.chunks(3).map(|c| c.to_vec()).collect::<Vec<_>>()]);
+        let m = DenseMatrix::from_2d_vec(&x.chunks(3).map(|c| c.to_vec()).collect());
         let model = RandomForestClassifier::fit(&m, &y, Default::default())?;
         self.model = Some(model);
         Ok(())
@@ -59,7 +59,7 @@ impl Strategy for RfStrategy {
             (last.high - last.low) / last.close,
             last.close - last.open,
         ]];
-        let m = DenseMatrix::from_2d_array(&feat);
+        let m = DenseMatrix::from_2d_vec(&feat);
         let pred = self.model.as_ref().unwrap().predict(&m).unwrap_or(vec![0]);
         pred[0] == 1
     }
